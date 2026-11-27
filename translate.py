@@ -1,30 +1,26 @@
 import concurrent.futures
-import requests
-import re
 import os
-import html
-import urllib.parse
+import requests
 
 class EasyGoogleTranslate:
     def __init__(self, source_language='auto', target_language='tr', timeout=5):
         self.source_language = source_language
         self.target_language = target_language
         self.timeout = timeout
-        self.pattern = r'(?s)class="(?:t0|result-container)">(.*?)<'
 
     def make_request(self, target_language, source_language, text, timeout):
-        escaped_text = urllib.parse.quote(text.encode('utf8'))
-        url = 'https://translate.google.com/m?tl=%s&sl=%s&q=%s'%(target_language, source_language, escaped_text)
-        response = requests.get(url, timeout=timeout)
-        result = response.text.encode('utf8').decode('utf8')
-        result = re.findall(self.pattern, result)
-        if not result:
-            print('\nError: Unknown error.')
-            f = open('error.txt')
-            f.write(response.text)
-            f.close()
-            exit(0)
-        return html.unescape(result[0])
+        # Google's mobile page now returns a captcha, so scrape-based translation fails.
+        source = "en" if source_language == "auto" else source_language
+        response = requests.get(
+            "https://api.mymemory.translated.net/get",
+            params={"q": text, "langpair": f"{source}|{target_language}"},
+            timeout=timeout,
+        )
+        response.raise_for_status()
+        translated = response.json().get("responseData", {}).get("translatedText")
+        if not translated:
+            raise RuntimeError("Translation service returned no text.")
+        return translated
 
     def translate(self, text, target_language='', source_language='', timeout=''):
         if not target_language:

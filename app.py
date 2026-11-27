@@ -1,7 +1,7 @@
 import os
 from PIL import Image
-import keras
-from keras.preprocessing.text import tokenizer_from_json
+import tf_keras as keras
+from tf_keras.preprocessing.text import tokenizer_from_json
 import captioning
 import json
 import streamlit as st
@@ -35,5 +35,6 @@ if uploaded_file:
     
     st.image(f"uploaded_images/{uploaded_file.name}")
     st.write(caption)
-    choice = st.radio("Select Target Text",("hi","kn","ta"))
-    st.write(translate.caption_translate("en",choice,caption))
+    languages = {"Hindi": "hi", "Kannada": "kn", "Tamil": "ta"}
+    choice = st.radio("Select Target Text", list(languages))
+    st.write(translate.caption_translate("en", languages[choice], caption))

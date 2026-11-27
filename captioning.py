@@ -1,10 +1,10 @@
 import os
 import numpy as np
-import keras
-import tensorflow as tf
+import tf_keras as keras
 
 def image_features(directory):
-    model = tf.keras.applications.vgg16.VGG16()
+    # tf.keras is Keras 3; this app and the saved caption model use tf_keras.
+    model = keras.applications.vgg16.VGG16()
     model = keras.models.Model(inputs=model.input, outputs=model.layers[-2].output) #Remove the final layer
     
     features = {}
